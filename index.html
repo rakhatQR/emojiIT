@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji-IT: Ребус шешу</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #50c878;
+            --accent-color: #ff6b6b;
+            --bg-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        /* Анимациялар */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .animate-fade { animation: fadeIn 0.8s ease forwards; }
+        .animate-slide { animation: slideIn 0.6s ease forwards; }
+        .animate-pop { animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        h3 {
+            color: #666;
+            font-weight: normal;
+            margin-bottom: 2rem;
+        }
+
+        .rebus-container {
+            font-size: 4rem;
+            margin: 2rem 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .operator {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .answer-box {
+            background-color: #f0f4f8;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            border: 2px dashed var(--primary-color);
+            min-height: 30px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            box-shadow: 0 4px 15px rgba(80, 200, 120, 0.3);
+        }
+        
+        .btn-secondary:hover {
+             box-shadow: 0 6px 20px rgba(80, 200, 120, 0.4);
+        }
+
+        .btn-finish {
+            background-color: var(--accent-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Соңғы бет стилі */
+        .thank-you-emoji {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .final-text {
+            font-size: 2rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container animate-fade" id="main-card">
+        <!-- 1. Бастапқы бет -->
+        <div id="intro-screen">
+            <h1>Emoji-IT: Ребус шешу</h1>
+            <h3>Пән мұғалімі: Еламанов Рахат</h3>
+            <div class="rebus-container">
+                🧩 + 💻
+            </div>
+            <button class="btn" onclick="startGame()">Бастау 🚀</button>
+        </div>
+
+        <!-- 2. Ойын беті -->
+        <div id="game-screen" class="hidden">
+            <h2 id="question-counter">Сұрақ 1/10</h2>
+            
+            <div id="rebus-display" class="rebus-container animate-pop">
+                <!-- Смайликтер осында шығады -->
+            </div>
+
+            <div id="answer-section" class="hidden">
+                <div class="answer-box animate-slide" id="answer-text">
+                    <!-- Жауап осында шығады -->
+                </div>
+            </div>
+
+            <div id="controls">
+                <button id="show-answer-btn" class="btn" onclick="showAnswer()">Жауабын көру 👁️</button>
+                <button id="next-btn" class="btn btn-secondary hidden" onclick="nextQuestion()">Келесі ➡️</button>
+                <button id="finish-game-btn" class="btn btn-finish hidden" onclick="finishGame()">Аяқтау 🏁</button>
+            </div>
+        </div>
+
+        <!-- 3. Соңғы бет -->
+        <div id="outro-screen" class="hidden">
+            <span class="thank-you-emoji animate-pop">🎉✨👏</span>
+            <div class="final-text animate-slide">Назарларыңызға рахмет !!!</div>
+            <p>Сабақ аяқталды.</p>
+            <button class="btn" onclick="restartGame()">Қайта қосу 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // PDF файлдағы мәліметтер негізінде жасалған сұрақтар базасы
+        // Смайликтер PDF-тегі суреттерге сәйкес таңдалды
+        const questions = [
+            {
+                emoji: "🐭 + 🖥️ = ❓",
+                answer: "Тінтуір"
+            },
+            {
+                emoji: "🐍  = ❓",
+                answer: "Python"
+            },
+            {
+                emoji: "💊 + 🦠 = ❓",
+                answer: "Антивирус"
+            },
+            {
+                emoji: "🔤 + 🎹 = ❓",
+                answer: "Пернетақта"
+            },
+            {
+                emoji: "🕸️ + 🌍 = ❓",
+                answer: "Интернет"
+            },
+            {
+                emoji: "🧠 + 🖥️ = ❓",
+                answer: "Процессор"
+            },
+            {
+                emoji: "👂 + 💰 = ❓",
+                answer: "Құлаққап"
+            },
+            {
+                emoji: "🖨️ + 📄 = ❓",
+                answer: "Принтер"
+            },
+            {
+                emoji: "📡 + 📶 = ❓",
+                answer: "Роутер / Модем"
+            },
+            {
+                emoji: "📜 + 👣 = ❓",
+                answer: "Алгоритм"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+
+        // DOM элементтерін алу
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const outroScreen = document.getElementById('outro-screen');
+        const rebusDisplay = document.getElementById('rebus-display');
+        const answerSection = document.getElementById('answer-section');
+        const answerText = document.getElementById('answer-text');
+        const showAnswerBtn = document.getElementById('show-answer-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const finishGameBtn = document.getElementById('finish-game-btn');
+        const questionCounter = document.getElementById('question-counter');
+        const mainCard = document.getElementById('main-card');
+
+        // Ойынды бастау
+        function startGame() {
+            introScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            
+            // Анимацияны жаңарту
+            resetAnimation();
+            
+            loadQuestion();
+        }
+
+        // Сұрақты жүктеу
+        function loadQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Интерфейсті тазарту
+            rebusDisplay.innerHTML = currentQ.emoji;
+            answerSection.classList.add('hidden');
+            showAnswerBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            finishGameBtn.classList.add('hidden');
+            
+            // Есептегішті жаңарту
+            questionCounter.textContent = `${currentQuestionIndex + 1}-тапсырма`;
+            
+            // Анимация эффектісі
+            rebusDisplay.classList.remove('animate-pop');
+            void rebusDisplay.offsetWidth; // trigger reflow
+            rebusDisplay.classList.add('animate-pop');
+        }
+
+        // Жауапты көрсету
+        function showAnswer() {
+            const currentQ = questions[currentQuestionIndex];
+            answerText.textContent = currentQ.answer;
+            
+            answerSection.classList.remove('hidden');
+            showAnswerBtn.classList.add('hidden');
+            
+            // Соңғы сұрақ болса "Аяқтау", әйтпесе "Келесі" батырмасын шығару
+            if (currentQuestionIndex === questions.length - 1) {
+                finishGameBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+            }
+        }
+
+        // Келесі сұраққа өту
+        function nextQuestion() {
+            currentQuestionIndex++;
+            resetAnimation();
+            loadQuestion();
+        }
+
+        // Анимацияны қалпына келтіру (бет ауысқандай әсер беру үшін)
+        function resetAnimation() {
+            mainCard.classList.remove('animate-fade');
+            void mainCard.offsetWidth; // trigger reflow
+            mainCard.classList.add('animate-fade');
+        }
+
+        // Ойынды аяқтау
+        function finishGame() {
+            gameScreen.classList.add('hidden');
+            outroScreen.classList.remove('hidden');
+            
+            // Отшашу эффектісі (Confetti) - қарапайым нұсқасы
+            createConfetti();
+        }
+
+        // Қайта қосу
+        function restartGame() {
+            currentQuestionIndex = 0;
+            outroScreen.classList.add('hidden');
+            introScreen.classList.remove('hidden');
+        }
+
+        // Қарапайым JS Confetti эффектісі
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4a90e2', '#50c878', '#feca57'];
+            for(let i=0; i<50; i++) {
+                const conf = document.createElement('div');
+                conf.style.position = 'fixed';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = '-10px';
+                conf.style.width = '10px';
+                conf.style.height = '10px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animation = `confetti ${Math.random() * 2 + 3}s linear infinite`;
+                document.body.appendChild(conf);
+                
+                // 5 секундтан кейін өшіру
+                setTimeout(() => conf.remove(), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
